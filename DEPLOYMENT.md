@@ -184,6 +184,16 @@ Both images are left out of every tag while they are missing, so nothing ever
 points at a broken file. Publication PDFs use the same uploader. Paste the
 `/uploads/…` URL it returns into the publication's **PDF URL** field.
 
+**Publication materials.** A poster, slides or figures belong under
+**Publications**, in the edit form of the paper they accompany. **Upload and
+add** stores the chosen files in `/uploads/<slug>/` and appends one
+`Label | URL` line per file to the **Materials** field. Adjust the labels and
+save. Each file is then reachable at
+`https://your-domain/uploads/<slug>/<file>`, and the publication page, its
+`.md` twin, `publications.json` and the JSON-LD all list it. Links to
+material hosted elsewhere, such as a code repository, go into the same field
+as `Label | https://…`.
+
 ## Change the admin password
 
 `ADMIN_PASSWORD` in `.env` applies on the first boot only, and the portal has

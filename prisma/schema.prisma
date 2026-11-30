@@ -26,6 +26,9 @@ model Publication {
   wikidataId      String? // the work's Wikidata item, e.g. Q42, emitted in the article's sameAs
   abstract        String? // markdown
   bibtex          String?
+  // Supplementary files and links: poster, slides, figures, code.
+  // [{ "label": string, "url": string }], url is /uploads/… or absolute.
+  materials       Json     @default("[]")
   active          Boolean  @default(true)
   featured        Boolean  @default(false)
   createdAt       DateTime @default(now())

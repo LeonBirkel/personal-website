@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState } from "react";
 import {
   AdminField,
   FormError,
@@ -9,6 +9,8 @@ import {
 } from "@/components/admin/form-controls";
 import { ADMIN_FORM_IDLE, type AdminFormState } from "@/lib/admin-form";
 import type { Publication } from "@/generated/prisma/client";
+import { formatLinkLines, publicationMaterials } from "@/lib/content-links";
+import { MaterialUploader } from "./material-uploader";
 
 type Action = (prev: AdminFormState, formData: FormData) => Promise<AdminFormState>;
 
@@ -24,12 +26,18 @@ export function PublicationForm({
 }) {
   const [state, formAction, pending] = useActionState(action, ADMIN_FORM_IDLE);
   const errors = state.errors;
+  const slugInput = useRef<HTMLInputElement>(null);
+  // Controlled, so the uploader can append a line per stored file.
+  const [materials, setMaterials] = useState(() =>
+    publication ? formatLinkLines(publicationMaterials(publication)) : "",
+  );
 
   return (
     <form action={formAction} className="max-w-[42rem] space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <AdminField label="Slug" name="slug" error={errors?.slug} hint="lowercase-with-hyphens">
           <input
+            ref={slugInput}
             className={INPUT_CLASSES}
             id="slug"
             name="slug"
@@ -175,6 +183,27 @@ export function PublicationForm({
           />
         </AdminField>
       </div>
+      <AdminField
+        label="Materials"
+        name="materials"
+        error={errors?.materials}
+        hint='Poster, slides, figures, code. One per line: "Label | /uploads/… or https://…"'
+      >
+        <textarea
+          className={INPUT_CLASSES}
+          id="materials"
+          name="materials"
+          rows={4}
+          value={materials}
+          onChange={(event) => setMaterials(event.target.value)}
+        />
+      </AdminField>
+      <MaterialUploader
+        readSlug={() => slugInput.current?.value ?? ""}
+        onUploaded={(lines) =>
+          setMaterials((current) => [current.trimEnd(), ...lines].filter(Boolean).join("\n"))
+        }
+      />
       <AdminField
         label="Abstract"
         name="abstract"

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { type AdminFormState, isUniqueConstraintError, zodErrorState } from "@/lib/admin-form";
+import { parseLinkLines } from "@/lib/content-links";
 import { pageRangeIssues, publicationSchema, type PublicationInput } from "@/lib/validation";
 import { createPublication, deletePublication, updatePublication } from "@/services/publications";
 
@@ -25,6 +26,7 @@ function parseForm(formData: FormData): AdminFormState | { data: PublicationInpu
     wikidataId: formData.get("wikidataId") ?? "",
     abstract: formData.get("abstract") ?? "",
     bibtex: formData.get("bibtex") ?? "",
+    materials: parseLinkLines(String(formData.get("materials") ?? "")),
     active: formData.get("active") === "on",
     featured: formData.get("featured") === "on",
   });

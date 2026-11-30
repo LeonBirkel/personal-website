@@ -9,7 +9,7 @@ import {
 } from "@/components/admin/form-controls";
 import { ADMIN_FORM_IDLE, type AdminFormState } from "@/lib/admin-form";
 import type { Project } from "@/generated/prisma/client";
-import { projectLinks } from "@/lib/project-links";
+import { formatLinkLines, projectLinks } from "@/lib/content-links";
 
 type Action = (prev: AdminFormState, formData: FormData) => Promise<AdminFormState>;
 
@@ -90,13 +90,7 @@ export function ProjectForm({ action, project }: { action: Action; project?: Pro
           id="links"
           name="links"
           rows={3}
-          defaultValue={
-            project
-              ? projectLinks(project)
-                  .map((l) => `${l.label} | ${l.url}`)
-                  .join("\n")
-              : ""
-          }
+          defaultValue={project ? formatLinkLines(projectLinks(project)) : ""}
         />
       </AdminField>
       <AdminField label="Tech tags" name="techTags" error={errors?.techTags} hint="Comma-separated">

@@ -1,6 +1,7 @@
 import type {
   BlogPosting,
   BreadcrumbList,
+  CreativeWork,
   Graph,
   Organization,
   Person,
@@ -9,8 +10,10 @@ import type {
   WebSite,
 } from "schema-dts";
 import { getIds, getPersonSameAs, getSiteConfig } from "@/config/site-config";
+import { publicationMaterials } from "@/lib/content-links";
 import { portraitExists } from "@/lib/portrait";
 import { wikidataUrl } from "@/lib/site";
+import { mediaTypeOf } from "@/lib/uploads";
 import type { NewsItem, Publication } from "@/generated/prisma/client";
 
 /**
@@ -127,9 +130,25 @@ export function profilePageNode(dateModified?: Date): ProfilePage {
   };
 }
 
+/**
+ * Poster, slides, figures and the like are works about the article, hence
+ * subjectOf. A file the site can type becomes a MediaObject with its direct
+ * download URL, anything else a plain CreativeWork link.
+ */
+function materialNodes(pub: Publication, origin: string): CreativeWork[] {
+  return publicationMaterials(pub).map(({ label, url }) => {
+    const href = url.startsWith("/") ? `${origin}${url}` : url;
+    const encodingFormat = mediaTypeOf(url);
+    return encodingFormat
+      ? { "@type": "MediaObject", name: label, contentUrl: href, encodingFormat }
+      : { "@type": "CreativeWork", name: label, url: href };
+  });
+}
+
 export function scholarlyArticleNode(pub: Publication): ScholarlyArticle {
   const config = getSiteConfig();
   const url = `${config.site.canonicalOrigin}/publications/${pub.slug}`;
+  const materials = materialNodes(pub, config.site.canonicalOrigin);
   // The DOI resolver and the Wikidata item identify the same work, which lets
   // Google join this page to the paper's entity rather than guess from text.
   const sameAs = [
@@ -164,6 +183,7 @@ export function scholarlyArticleNode(pub: Publication): ScholarlyArticle {
         }
       : {}),
     ...(sameAs.length === 1 ? { sameAs: sameAs[0] } : sameAs.length > 1 ? { sameAs } : {}),
+    ...(materials.length > 0 ? { subjectOf: materials } : {}),
     url,
   };
 }

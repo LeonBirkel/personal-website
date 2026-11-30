@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-session";
 import { type AdminFormState, isUniqueConstraintError, zodErrorState } from "@/lib/admin-form";
+import { parseLinkLines } from "@/lib/content-links";
 import { projectSchema } from "@/lib/validation";
 import { createProject, deleteProject, updateProject } from "@/services/projects";
 
@@ -13,14 +14,7 @@ function parseForm(formData: FormData) {
     title: formData.get("title"),
     summary: formData.get("summary"),
     description: formData.get("description"),
-    links: String(formData.get("links") ?? "")
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => {
-        const [label, ...rest] = line.split("|");
-        return { label: label?.trim() ?? "", url: rest.join("|").trim() };
-      }),
+    links: parseLinkLines(String(formData.get("links") ?? "")),
     techTags: String(formData.get("techTags") ?? "")
       .split(",")
       .map((tag) => tag.trim())

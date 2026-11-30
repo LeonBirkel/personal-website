@@ -6,9 +6,6 @@ tracked here. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Next release
 
-- **Unreleased on `main`:** dotenv 18 and stylelint 18 with its standard
-  config. dotenv is a runtime dependency, because the entrypoint's migration
-  step loads `prisma.config.ts`, which imports it.
 - **Cap news rows at 65ch on wide screens.** The item paragraph on `/news`
   (`src/app/news/page.tsx`) and the home page's Recent News
   (`src/app/page.tsx`) have no maximum width. At 3840 px each row runs about

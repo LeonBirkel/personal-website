@@ -737,6 +737,30 @@
                   }
                 ]
               },
+              "materials": {
+                "default": [],
+                "description": "Supplementary files and links shown with the publication, such as a poster, slides or figures. Each url is a /uploads/… path or an absolute https URL.",
+                "maxItems": 30,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "url": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "url"
+                  ]
+                }
+              },
               "active": {
                 "default": true,
                 "type": "boolean"
