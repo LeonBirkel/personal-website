@@ -24,8 +24,6 @@ tracked here. Contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
   an optional `employedByAffiliation` flag on the person block. `worksFor`
   follows the flag while `affiliation` stays unconditional. It needs a
   regenerated JSON Schema and the Person-node line in CLAUDE.md.
-- **Move to Node 26.** It became LTS on 2026-10-28. Update `node:26-alpine` in
-  all three `Dockerfile` stages and `node-version` in `ci.yml`, then release.
 - **Drop the `effect` override once Prisma ships a fix.** `package.json`
   overrides `effect` to 3.22.5 for `@prisma/config`, because 7.10.1 pins a
   version hit by GHSA-7589-6fvf-x4pw. Remove it when a Prisma 7.x release
