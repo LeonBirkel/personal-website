@@ -1,5 +1,7 @@
 import { getSiteConfig } from "@/config/site-config";
+import { publicationMaterials } from "@/lib/content-links";
 import { absoluteUrl, wikidataUrl } from "@/lib/site";
+import { mediaTypeOf } from "@/lib/uploads";
 import { listPublications } from "@/services/publications";
 
 export const revalidate = 300;
@@ -22,6 +24,11 @@ export async function GET() {
       wikidata: pub.wikidataId ? wikidataUrl(pub.wikidataId) : null,
       url: absoluteUrl(`/publications/${pub.slug}`),
       pdf: pub.pdfUrl ? absoluteUrl(pub.pdfUrl) : null,
+      materials: publicationMaterials(pub).map(({ label, url }) => ({
+        label,
+        url: absoluteUrl(url),
+        mediaType: mediaTypeOf(url) ?? null,
+      })),
       bibtex: absoluteUrl(`/publications/${pub.slug}.bib`),
     })),
   });

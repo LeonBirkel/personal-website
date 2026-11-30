@@ -16,6 +16,27 @@ export const contactSchema = z.object({
 });
 export type ContactInput = z.infer<typeof contactSchema>;
 
+/**
+ * A site path such as /uploads/… or an absolute http(s) URL. Protocol-relative
+ * `//host` paths are refused, and so is `/\host`, which browsers read the same
+ * way: both would leave the site while looking local.
+ */
+const materialUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(
+    (url) =>
+      /^\/(?![/\\])\S+$/.test(url) ||
+      (/^https?:\/\//i.test(url) && URL.canParse(url) && !/\s/.test(url)),
+    "Use a /uploads/… path or an absolute https URL",
+  );
+
+export const publicationMaterialSchema = z.object({
+  label: z.string().trim().min(1, "Every line needs a label before the |").max(120),
+  url: materialUrlSchema,
+});
+
 export const publicationSchema = z.object({
   slug: slugSchema,
   title: z.string().trim().min(1).max(300),
@@ -78,6 +99,14 @@ export const publicationSchema = z.object({
     .max(10000)
     .optional()
     .or(z.literal("").transform(() => undefined)),
+  materials: z
+    .array(publicationMaterialSchema)
+    .max(30)
+    .default([])
+    .describe(
+      "Supplementary files and links shown with the publication, such as a poster, " +
+        "slides or figures. Each url is a /uploads/… path or an absolute https URL.",
+    ),
   active: z.boolean(),
   featured: z.boolean(),
 });

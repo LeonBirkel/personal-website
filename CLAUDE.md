@@ -244,7 +244,8 @@ bodies.
 
 ## Content model (Prisma / Postgres)
 
-- `Publication` — title, authors, venue, year, DOI, PDF URL, BibTeX, featured flag
+- `Publication` — title, authors, venue, year, DOI, PDF URL, BibTeX, materials
+  (poster, slides, figures as label + URL, files under `/uploads/<slug>/`), featured flag
 - `Project` — title, description, links, tech tags, active flag, order
 - `NewsItem` — date, emoji, short text (supervisor-style news feed)
 - `ContactInquiry` — name, email, subject, message, ip (spam prevention)

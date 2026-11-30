@@ -3,6 +3,7 @@ import path from "node:path";
 import { getSiteConfig } from "@/config/site-config";
 import { auth } from "@/lib/auth";
 import { MAX_UPLOAD_BYTES, UPLOADS_DIR, safeUploadName } from "@/lib/uploads";
+import { slugSchema } from "@/lib/validation";
 import { afterContentMutation } from "@/services/revalidate";
 
 export async function POST(request: Request) {
@@ -34,15 +35,27 @@ export async function POST(request: Request) {
     );
   }
 
-  await mkdir(UPLOADS_DIR, { recursive: true });
-  await writeFile(path.join(UPLOADS_DIR, name), Buffer.from(await file.arrayBuffer()));
+  // Publication materials land in a folder named after the publication's slug,
+  // so two papers can each have a poster.pdf. The slug rules keep the folder a
+  // single safe path segment.
+  const folderField = formData.get("folder");
+  const folder = folderField ? slugSchema.safeParse(folderField) : undefined;
+  if (folder && !folder.success) {
+    return Response.json({ error: "Invalid folder" }, { status: 400 });
+  }
+  const subdirectory = folder?.data;
+  const directory = subdirectory ? path.join(UPLOADS_DIR, subdirectory) : UPLOADS_DIR;
+  const url = subdirectory ? `/uploads/${subdirectory}/${name}` : `/uploads/${name}`;
+
+  await mkdir(directory, { recursive: true });
+  await writeFile(path.join(directory, name), Buffer.from(await file.arrayBuffer()));
 
   // A fresh portrait or link-preview image must show up in JSON-LD image and
   // og:image without waiting out the ISR window.
   const { portraitPath, ogImagePath } = getSiteConfig().person;
-  if ([portraitPath, ogImagePath].includes(`/uploads/${name}`)) {
+  if ([portraitPath, ogImagePath].includes(url)) {
     await afterContentMutation(["/"]);
   }
 
-  return Response.json({ url: `/uploads/${name}` });
+  return Response.json({ url });
 }

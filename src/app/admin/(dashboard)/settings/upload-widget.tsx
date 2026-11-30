@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { INPUT_CLASSES } from "@/components/admin/form-controls";
+import { uploadFile } from "@/lib/upload-client";
 
 export function UploadWidget() {
   const [result, setResult] = useState<string | undefined>();
@@ -10,23 +11,15 @@ export function UploadWidget() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const file = new FormData(event.currentTarget).get("file");
+    if (!(file instanceof File)) return;
     setPending(true);
     setError(undefined);
     setResult(undefined);
-    try {
-      const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
-      const data = (await response.json()) as { url?: string; error?: string };
-      if (!response.ok || !data.url) {
-        setError(data.error ?? "Upload failed");
-      } else {
-        setResult(data.url);
-      }
-    } catch {
-      setError("Upload failed");
-    } finally {
-      setPending(false);
-    }
+    const outcome = await uploadFile(file);
+    if ("url" in outcome) setResult(outcome.url);
+    else setError(outcome.error);
+    setPending(false);
   }
 
   return (

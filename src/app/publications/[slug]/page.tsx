@@ -5,10 +5,14 @@ import { Container, PageHeader } from "@/components/register";
 import { breadcrumbNode, graph, scholarlyArticleNode } from "@/lib/jsonld";
 import { buildSharedOpenGraph, pageAlternates } from "@/lib/metadata";
 import { renderMarkdown } from "@/lib/markdown";
+import { publicationMaterials } from "@/lib/content-links";
 import { absoluteUrl } from "@/lib/site";
+import { fileFormatOf, mediaTypeOf } from "@/lib/uploads";
 import { bibtexFor, getPublicPublicationBySlug, listPublications } from "@/services/publications";
 
 export const revalidate = 300;
+
+const META_LINK = "link-underline underline decoration-accent underline-offset-3";
 
 export async function generateStaticParams() {
   const publications = await listPublications();
@@ -62,12 +66,7 @@ export default async function PublicationPage({ params }: Params) {
     meta.push({
       label: "DOI",
       value: (
-        <a
-          className="link-underline underline decoration-accent underline-offset-3"
-          href={`https://doi.org/${pub.doi}`}
-          target="_blank"
-          rel="noopener"
-        >
+        <a className={META_LINK} href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener">
           {pub.doi}
           <span aria-hidden="true"> ↗</span>
         </a>
@@ -78,12 +77,39 @@ export default async function PublicationPage({ params }: Params) {
     meta.push({
       label: "PDF",
       value: (
-        <a
-          className="link-underline underline decoration-accent underline-offset-3"
-          href={pub.pdfUrl}
-        >
+        <a className={META_LINK} href={pub.pdfUrl}>
           Download<span aria-hidden="true"> ↗</span>
         </a>
+      ),
+    });
+  }
+  const materials = publicationMaterials(pub);
+  if (materials.length > 0) {
+    meta.push({
+      label: "Materials",
+      value: (
+        // Each link keeps a 44 px touch target. The negative margin lines the
+        // first label up with its row heading.
+        <ul className="-my-2">
+          {materials.map(({ label, url }, index) => {
+            const format = fileFormatOf(url);
+            const external = /^https?:\/\//i.test(url);
+            return (
+              <li key={index}>
+                <a
+                  className={`${META_LINK} inline-block py-2`}
+                  href={url}
+                  type={mediaTypeOf(url)}
+                  {...(external ? { target: "_blank", rel: "noopener" } : {})}
+                >
+                  {label}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+                {format ? <span className="mono-label ml-2 text-muted">{format}</span> : null}
+              </li>
+            );
+          })}
+        </ul>
       ),
     });
   }

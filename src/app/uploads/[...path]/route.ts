@@ -1,12 +1,11 @@
 import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { UPLOAD_EXTENSIONS, resolveUploadPath } from "@/lib/uploads";
+import { mediaTypeOf, resolveUploadPath } from "@/lib/uploads";
 
-/** Serves runtime uploads (portrait, publication PDFs) from the volume-backed uploads dir. */
+/** Serves runtime uploads (portrait, publication PDFs and materials) from the volume-backed uploads dir. */
 export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path: segments } = await params;
   const filePath = resolveUploadPath(segments);
-  const contentType = filePath ? UPLOAD_EXTENSIONS[path.extname(filePath)] : undefined;
+  const contentType = filePath ? mediaTypeOf(filePath) : undefined;
   if (!filePath || !contentType) return new Response("Not found", { status: 404 });
 
   try {

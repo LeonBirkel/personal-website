@@ -1,6 +1,7 @@
 import { getPersonSameAs, getSiteConfig } from "@/config/site-config";
 import { absoluteUrl, isoDate, wikidataUrl } from "@/lib/site";
-import { projectLinks } from "@/lib/project-links";
+import { projectLinks, publicationMaterials } from "@/lib/content-links";
+import { fileFormatOf } from "@/lib/uploads";
 import { bibtexFor, listFeaturedPublications, listPublications } from "@/services/publications";
 import { listActiveProjects, listFeaturedProjects } from "@/services/projects";
 import { listFeaturedNews, listNews } from "@/services/news";
@@ -95,6 +96,16 @@ export async function publicationMarkdown(pub: Publication): Promise<string> {
   if (pub.firstPage && pub.lastPage) lines.push(`- Pages: ${pub.firstPage}–${pub.lastPage}`);
   if (pub.doi) lines.push(`- DOI: [${pub.doi}](https://doi.org/${pub.doi})`);
   if (pub.pdfUrl) lines.push(`- PDF: ${absoluteUrl(pub.pdfUrl)}`);
+  const materials = publicationMaterials(pub);
+  if (materials.length > 0) {
+    lines.push(
+      "- Materials:",
+      ...materials.map(({ label, url }) => {
+        const format = fileFormatOf(url);
+        return `  - [${label}](${absoluteUrl(url)})${format ? ` (${format})` : ""}`;
+      }),
+    );
+  }
   if (pub.wikidataId) lines.push(`- Wikidata: ${wikidataUrl(pub.wikidataId)}`);
   lines.push(`- BibTeX: ${absoluteUrl(`/publications/${pub.slug}.bib`)}`);
   if (pub.abstract) lines.push("", "## Abstract", "", pub.abstract);

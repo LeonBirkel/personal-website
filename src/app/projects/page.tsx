@@ -5,7 +5,7 @@ import { breadcrumbNode, graph } from "@/lib/jsonld";
 import { pageAlternates } from "@/lib/metadata";
 import { getSiteConfig } from "@/config/site-config";
 import { renderMarkdown } from "@/lib/markdown";
-import { projectLinks } from "@/lib/project-links";
+import { projectLinks } from "@/lib/content-links";
 import { listActiveProjects } from "@/services/projects";
 
 export const revalidate = 300;

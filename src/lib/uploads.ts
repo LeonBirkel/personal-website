@@ -14,6 +14,25 @@ export const UPLOAD_EXTENSIONS: Record<string, string> = {
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
+/**
+ * Media type of a file by the extension of its path or URL, for the types this
+ * site serves from /uploads. Undefined for anything else, such as a page link.
+ */
+export function mediaTypeOf(pathOrUrl: string): string | undefined {
+  return UPLOAD_EXTENSIONS[extensionOf(pathOrUrl)];
+}
+
+/** Short format tag shown next to a file link, such as "PDF". */
+export function fileFormatOf(pathOrUrl: string): string | undefined {
+  const extension = extensionOf(pathOrUrl);
+  return extension in UPLOAD_EXTENSIONS ? extension.slice(1).toUpperCase() : undefined;
+}
+
+function extensionOf(pathOrUrl: string): string {
+  const pathname = pathOrUrl.split(/[?#]/, 1)[0] ?? "";
+  return path.posix.extname(pathname).toLowerCase();
+}
+
 /** Flatten any client-supplied name into a single safe path segment. */
 export function safeUploadName(fileName: string): string | null {
   const base = path

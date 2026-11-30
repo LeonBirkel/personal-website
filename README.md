@@ -33,7 +33,8 @@ author's own site. It runs the exact image this repository publishes.
 - **Admin portal** at `/admin`. Single user (Better-Auth, Argon2id, sign-ups
   disabled), CRUD for publications, projects and news, an inquiry inbox with
   optional Discord notifications, and uploads (portrait, PDFs) on a
-  persistent volume. Every mutation revalidates
+  persistent volume. Each publication can carry materials such as a poster,
+  slides or figures, served as files at their own https URLs. Every mutation revalidates
   the affected pages and their machine-readable twins, then pings IndexNow.
   The dashboard shows what is running: version, build, runtime, framework
   versions, and health checks for the Turnstile keys, notifications, IndexNow

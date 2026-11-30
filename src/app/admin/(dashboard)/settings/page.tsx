@@ -24,7 +24,8 @@ export default async function AdminSettingsPage() {
             which becomes the JSON-LD image. Upload the link preview as og-image.jpg at 1200×630,
             which becomes the og:image shown when the site is shared. Without the second one the
             portrait stands in, and platforms that crop to 2:1 will cut the head. Publication PDFs
-            work the same way: upload, then reference the returned /uploads/… URL.
+            work the same way: upload, then reference the returned /uploads/… URL. Posters, slides
+            and figures have their own uploader in each publication&apos;s Materials field.
           </p>
           <div className="mt-4">
             <UploadWidget />
